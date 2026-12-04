@@ -240,7 +240,12 @@ async function flush() {
   try { const r = await api('/api/log', {user:S.key, mode:S.mode, session:S.session, records:recs}); renderProfile(r.profile); renderStats(r.stats); } catch (e) {}
 }
 window.addEventListener('pagehide', () => {
-  if (!S.key || !S.items.length) return; const recs = pendingRecords(); if (!recs.length) return;
+  if (!S.key || !S.items.length) return;
+  // Đang mở video mà đóng tab: ghi là lượt MỞ với thời gian đã xem (không để rơi vào nhóm "không mở").
+  // Video lỗi thì bỏ hẳn lượt đó (lỗi hệ thống, không phải hành vi người dùng).
+  const open = [];
+  if (S.modal) { S.logged.add(S.modal.it.pid); if (!S.modal.failed) open.push(modalRecord(S.modal)); }
+  const recs = open.concat(pendingRecords()); if (!recs.length) return;
   navigator.sendBeacon('/api/log', new Blob([JSON.stringify({user:S.key, mode:S.mode, session:S.session, records:recs})], {type:'application/json'}));
 });
 
@@ -251,15 +256,20 @@ function openModal(it, el) {
   document.querySelectorAll('#acts button').forEach(b => b.classList.remove('on')); $('#vidErr').textContent = '';
   v.src = it.video_url; v.play().catch(()=>{}); $('#modal').classList.remove('hidden');
   S.modal.timer = setInterval(() => { if (!v.paused && !v.ended) { S.modal.watched += 0.25; $('#mWatched').textContent = Math.floor(S.modal.watched) + ' giây'; } }, 250);
-  v.onerror = () => { $('#vidErr').textContent = 'Không phát được video này.'; };
+  v.onerror = () => { if (S.modal) S.modal.failed = true; $('#vidErr').textContent = 'Không phát được video này.'; };
+}
+function modalRecord(m) {
+  return {pid:m.it.pid, exposed_time:m.it.exposed_time, click:true, watch_time:Math.floor(m.watched),
+    like:!!m.acts.like, collect:!!m.acts.collect, follow:!!m.acts.follow, hate:!!m.acts.hate, explore:m.it.explore, p_click:m.it.p_click, s_hat:m.it.s_hat};
 }
 document.querySelectorAll('#acts button').forEach(b => b.onclick = () => { b.classList.toggle('on'); S.modal.acts[b.dataset.act] = b.classList.contains('on'); });
 $('#btnClose').onclick = async () => {
   const m = S.modal; if (!m) return; clearInterval(m.timer);
   const v = $('#player'); v.pause(); v.removeAttribute('src'); v.load(); $('#modal').classList.add('hidden'); S.modal = null;
-  const rec = {pid:m.it.pid, exposed_time:m.it.exposed_time, click:true, watch_time:Math.floor(m.watched),
-    like:!!m.acts.like, collect:!!m.acts.collect, follow:!!m.acts.follow, hate:!!m.acts.hate, explore:m.it.explore, p_click:m.it.p_click, s_hat:m.it.s_hat};
-  S.logged.add(m.it.pid); m.el.classList.add('done');
+  S.logged.add(m.it.pid);
+  if (m.failed) { toast('Video không phát được nên không ghi lượt này vào log.'); return; }
+  const rec = modalRecord(m);
+  m.el.classList.add('done');
   try {
     const r = await api('/api/log', {user:S.key, mode:S.mode, session:S.session, records:[rec]});
     renderProfile(r.profile); renderStats(r.stats); toast(`Đã ghi: mở video, xem ${rec.watch_time} giây. Hồ sơ đã được cập nhật.`);

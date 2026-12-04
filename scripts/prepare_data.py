@@ -52,10 +52,18 @@ def cast_frame(d):
     return d, bad
 
 
+def _unquote(x):
+    # Bỏ ngoặc kép kiểu CSV:  "a ""b"""  ->  a "b"
+    # (strip('"') cũ xoá luôn dấu " thật ở cuối tiêu đề, ví dụ ra  a "b  thay vì  a "b")
+    if len(x) >= 2 and x[0] == '"' and x[-1] == '"':
+        return x[1:-1].replace('""', '"')
+    return x.replace('""', '"').strip('"')                   # trường hợp khác: giữ nguyên cách xử lý cũ
+
+
 def clean_quotes(s):
     s = s.astype(str)
     if s.str.contains('"', regex=False).any():
-        s = s.str.replace('""', '"', regex=False).str.strip('"')
+        s = s.map(_unquote)
     return s
 
 
@@ -221,7 +229,7 @@ def load_items(path):
         assert c in items.columns, f"items_final_fixed.json thiếu cột {c}"
         items[c] = pd.to_numeric(items[c], errors="coerce")
     for c in items.columns:
-        if items[c].dtype == object:
+        if items[c].dtype == object or pd.api.types.is_string_dtype(items[c]):   # pandas 3: chuỗi có kiểu "str", không còn là object
             items[c] = items[c].replace({"null": np.nan, "None": np.nan, "": np.nan})
     return items
 
@@ -232,7 +240,8 @@ def text_flags(items):
     if "caption" in items.columns:
         f["caption_bad"] = items.caption.astype(str).str.contains(r"translate the Chinese title|sensitive words|No translation provided", case=False, regex=True)
     if "asr_text_cn" in items.columns:
-        f["asr_empty"] = items.asr_text_cn.isna() | (items.asr_text_cn.astype(str).str.replace(noise, "", regex=True).str.len() == 0)
+        # dùng `re` của Python: pandas 3 chạy .str.replace bằng RE2 (pyarrow), ở đó \W coi chữ Hán là "không phải chữ" và xoá hết
+        f["asr_empty"] = items.asr_text_cn.isna().to_numpy() | np.array([re.sub(noise, "", str(x)) == "" for x in items.asr_text_cn])
     if "asr_text" in items.columns:
         f["asr_hallucinated"] = items.asr_text.astype(str).str.contains(r"helpful human assistant|How can I assist you|I'm sorry, but", case=False, regex=True)
     return f.drop(columns=["video_id"])

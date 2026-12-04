@@ -44,7 +44,8 @@ def logs_to_rows(ev, videos, fans, day_new):
         "watch_time": ev.watch_time, "click": ev.click.astype(bool), "cvm_like": ev.cvm_like.astype(bool),
         "comment": False, "follow": ev.follow.astype(bool), "collect": ev.collect.astype(bool), "forward": False,
         "hate": ev.hate.astype(bool), "p_date": ev.p_date, "p_hour": ev.hour, "hour": ev.hour,
-        "weekday": pd.to_datetime(ev.exposed_time, unit="s").dt.weekday, "author_id": ev.author_id,
+        # cùng múi giờ với `hour` và `p_date` trong log (giờ địa phương của máy chạy prototype), không phải UTC
+        "weekday": pd.to_datetime(ev.p_date.astype(str), format="%Y%m%d").dt.weekday, "author_id": ev.author_id,
         "author_fans_count": ev.pid.map(fans).fillna(0), "root_id": ev.root_id, "duration": ev.duration,
         "wt_pct_click": ev.wt_pct_click, "day_idx": day_new, "fmt_lower": False})
     out["explicit_pos"] = out[["cvm_like", "comment", "follow", "collect", "forward"]].any(axis=1)

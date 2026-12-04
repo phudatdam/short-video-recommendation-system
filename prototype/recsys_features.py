@@ -17,7 +17,9 @@ PREFIX_M = {"it": "item", "au": "author", "rt": "root", "lf": "leaf", "us": "use
 USER_LEVEL = {"us", "ur", "ua", "uh"}
 RAWC = ["n", "clk", "ss", "ns", "pos", "good"]
 
-STATIC = ["ldur", "n_tags", "n_content_tags", "leaf_level", "multi_root", "lfans", "hour", "weekday",
+# Không dùng `weekday`: dữ liệu chỉ có 7 ngày liên tiếp nên mỗi ngày đúng một giá trị weekday, đặc trưng này thành mã của
+# ngày (ngày test mang giá trị chưa từng thấy lúc huấn luyện; prototype thì khớp ngẫu nhiên với một ngày huấn luyện).
+STATIC = ["ldur", "n_tags", "n_content_tags", "leaf_level", "multi_root", "lfans", "hour",
           "root_c", "gender_c", "age", "age_bucket_c", "mod_price_l", "city_c", "comm_c"]
 DEMO = ["gender_c", "age", "age_bucket_c", "mod_price_l", "city_c", "comm_c"]
 DYN = ([f"{p}_{s}" for p in ["it", "au", "rt", "lf", "us", "ur", "ua", "uh"] for s in ["ctr", "sat", "posr", "gr", "ln"]]

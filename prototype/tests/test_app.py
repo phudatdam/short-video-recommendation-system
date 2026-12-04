@@ -89,7 +89,9 @@ print("số video thuộc nhóm đã chọn: có boost", len(on), "| không boos
 import subprocess
 out = os.path.join(tmp, "logs", "models_retrained.pkl")
 r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "retrain.py"),
-                    "--processed", PROC, "--logs", os.path.join(tmp, "logs"), "--out", out], capture_output=True, text=True)
+                    "--processed", PROC, "--logs", os.path.join(tmp, "logs"), "--out", out], capture_output=True,
+                   text=True, encoding="utf-8", errors="replace",                    # Windows: mặc định cp1252, lỗi với tiếng Việt
+                   env=dict(os.environ, PYTHONIOENCODING="utf-8"))
 print(r.stdout.strip().splitlines()[-2:], r.stderr.strip()[-300:])
 assert r.returncode == 0 and os.path.exists(out)
 assert c.post("/api/admin/reload", json={"path": out}).get_json()["ok"]

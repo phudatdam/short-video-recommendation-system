@@ -250,6 +250,9 @@ class Store:
                 pool = rest if len(rest) >= n else pool
             T = self._candidate_frame(uid, pool, sess["demo"], now)
             X = rf.online_features(self.base, self.new, T, self.day)
+            for c in set(self.clf.cols) | set(self.reg.cols):        # mô hình cũ (huấn luyện khi còn `weekday`) vẫn chạy
+                if c not in X.columns and c in T.columns:
+                    X[c] = T[c].values
         p = self.clf.predict(X); s = np.clip(self.reg.predict(X), 0, 1)
         util = p * (0.2 + 0.8 * s)
         roots = T.root_id.values

@@ -257,7 +257,7 @@ def main():
             "Tag nội dung (tg_, số tag)": [c for c in F_ if c.startswith("tg_")] + ["n_tags", "n_content_tags"],
             "User: thống kê chung (us_, u_)": [c for c in F_ if c.startswith(("us_", "u_")) and c != "u_ldur"] + ["u_ldur", "dur_diff"],
             "User × category (ur_)": [c for c in F_ if c.startswith("ur_")], "User × tác giả (ua_)": [c for c in F_ if c.startswith("ua_")],
-            "Ngữ cảnh: giờ (uh_, hour, weekday)": [c for c in F_ if c.startswith("uh_")] + ["hour", "weekday"],
+            "Ngữ cảnh: giờ (uh_, hour)": [c for c in F_ if c.startswith("uh_")] + ["hour"],
             "Độ dài video (ldur)": ["ldur"], "Nhân khẩu học": rf.DEMO}
         assert set(sum(GROUPS.values(), [])) >= set(F_)
         rng = np.random.default_rng(0)
