@@ -66,6 +66,7 @@ python scripts/train.py
 | `prepare_data.py` | đọc `interaction.csv`, tách bảng, tạo nhãn, chia train/val/test theo ngày; nối `pid` với video; chọn ~250 video | `processed/*` (bảng sạch, `wt_transform.pkl`, `catalog_link`, `items_map`), `prototype_candidates.csv`, `files_to_download.txt` |
 | `download.py` | tải các video trong `processed/files_to_download.txt` vào `mp4_sample/` | `mp4_sample/*.mp4` |
 | `train.py` | so thời lượng mp4 với log, ghi danh mục đã xác minh; huấn luyện hai pha và các đối chứng, bootstrap, độ quan trọng đặc trưng, phát lại theo ngày, cold-start | `processed/prototype_catalog_verified.csv`, `processed/b1/models.pkl` và các CSV kết quả |
+| `experiment_session.py` | (thí nghiệm) thêm đặc trưng ngắn hạn trong phiên, huấn luyện lại và so với mô hình gốc có khoảng tin cậy; kết quả được đọc ở Phần 5 của `domain_analysis.ipynb` | `processed/b1/exp_session_*.csv` |
 
 ## Chạy prototype
 
