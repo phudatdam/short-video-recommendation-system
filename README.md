@@ -67,6 +67,7 @@ python scripts/train.py
 | `download.py` | tải các video trong `processed/files_to_download.txt` vào `mp4_sample/` | `mp4_sample/*.mp4` |
 | `train.py` | so thời lượng mp4 với log, ghi danh mục đã xác minh; huấn luyện hai pha và các đối chứng, bootstrap, độ quan trọng đặc trưng, phát lại theo ngày, cold-start | `processed/prototype_catalog_verified.csv`, `processed/b1/models.pkl` và các CSV kết quả |
 | `experiment_session.py` | (thí nghiệm) thêm đặc trưng ngắn hạn trong phiên, huấn luyện lại và so với mô hình gốc có khoảng tin cậy; kết quả được đọc ở Phần 5 của `domain_analysis.ipynb` | `processed/b1/exp_session_*.csv` |
+| `experiment_beyond_accuracy.py` | (thí nghiệm) đánh giá ngoài độ chính xác: coverage, diversity, novelty của M1 so với phổ biến, lai, ngẫu nhiên; đánh đổi NDCG@10 – diversity theo hệ số phạt trùng category và tỉ lệ khám phá của prototype; chỉ dùng `models.pkl` có sẵn, không huấn luyện | `processed/b1/exp_beyond_*.csv`, `exp_beyond_tradeoff.png` |
 
 ## Chạy prototype
 
