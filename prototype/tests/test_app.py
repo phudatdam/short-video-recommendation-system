@@ -42,7 +42,8 @@ for mode in ["popular", "random"]:
 
 # --- ghi log: mở video đầu, bỏ qua các video còn lại ---
 top = items[0]
-recs = [dict(pid=top["pid"], exposed_time=top["exposed_time"], click=True, watch_time=25, like=True, p_click=top["p_click"], s_hat=top["s_hat"])]
+recs = [dict(pid=top["pid"], exposed_time=top["exposed_time"], click=True, watch_time=25, like=True, comment=True, forward=True,
+             p_click=top["p_click"], s_hat=top["s_hat"])]
 recs += [dict(pid=i["pid"], exposed_time=i["exposed_time"], click=False, watch_time=2) for i in items[1:]]
 before = store.profile(key)
 w = c.post("/api/log", json={"user": key, "mode": "model", "records": recs}).get_json(); print("đã ghi:", w["written"], w["stats"])
@@ -50,6 +51,11 @@ assert w["written"] == 12
 assert c.post("/api/log", json={"user": key, "records": recs}).get_json()["written"] == 0     # không ghi trùng
 log = pd.read_csv(store.log_path); print(log[["user_id", "pid", "click", "watch_time", "cvm_like", "wt_pct_click", "mode"]].head(3).to_string())
 assert log.click.sum() == 1 and set(LOG := ["user_id", "pid", "exposed_time", "click", "watch_time"]) <= set(log.columns)
+# đủ các loại phản hồi được ghi đúng; giờ và ngày theo UTC+8 bất kể múi giờ của máy chạy
+row = log[log.click].iloc[0]; assert bool(row.cvm_like) and bool(row.comment) and bool(row.forward) and not bool(row.hate)
+assert log[~log.click][["comment", "forward"]].astype(bool).sum().sum() == 0
+ts = pd.to_datetime(log.exposed_time, unit="s") + pd.Timedelta(hours=8)
+assert (log.hour == ts.dt.hour).all() and (log.p_date == ts.dt.strftime("%Y%m%d").astype(int)).all(), "giờ/ngày trong log phải theo UTC+8"
 after = store.profile(key); print("hồ sơ n_new:", before["n_new"], "->", after["n_new"])
 f2 = c.get(f"/api/feed?user={key}&n=12").get_json()["items"]
 assert not ({i["pid"] for i in f2} & {i["pid"] for i in items}), "không được hiển thị lại video đã ghi"

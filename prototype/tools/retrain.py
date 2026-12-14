@@ -42,9 +42,10 @@ def logs_to_rows(ev, videos, fans, day_new):
     out = pd.DataFrame({
         "user_id": ev.user_id.astype("int64"), "pid": ev.pid.astype("int64"), "exposed_time": ev.exposed_time.astype("int64"),
         "watch_time": ev.watch_time, "click": ev.click.astype(bool), "cvm_like": ev.cvm_like.astype(bool),
-        "comment": False, "follow": ev.follow.astype(bool), "collect": ev.collect.astype(bool), "forward": False,
+        "comment": ev.comment.fillna(False).astype(bool), "follow": ev.follow.astype(bool), "collect": ev.collect.astype(bool),
+        "forward": ev.forward.fillna(False).astype(bool),
         "hate": ev.hate.astype(bool), "p_date": ev.p_date, "p_hour": ev.hour, "hour": ev.hour,
-        # cùng múi giờ với `hour` và `p_date` trong log (giờ địa phương của máy chạy prototype), không phải UTC
+        # `hour` và `p_date` trong log đã quy theo UTC+8, cùng múi giờ với dữ liệu gốc (xem tools/fix_log_timezone.py cho log cũ)
         "weekday": pd.to_datetime(ev.p_date.astype(str), format="%Y%m%d").dt.weekday, "author_id": ev.author_id,
         "author_fans_count": ev.pid.map(fans).fillna(0), "root_id": ev.root_id, "duration": ev.duration,
         "wt_pct_click": ev.wt_pct_click, "day_idx": day_new, "fmt_lower": False})

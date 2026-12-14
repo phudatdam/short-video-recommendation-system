@@ -44,6 +44,9 @@ duration, root_id, leaf_cat, mode, explore, p_click, s_hat, wt_pct_click, create
 
 Lượt không mở có `watch_time` là thời gian dừng ở thẻ (tối đa 10 giây), đúng cách dữ liệu gốc ghi.
 
+`p_date` và `hour` được quy theo UTC+8 (cùng múi giờ với dữ liệu gốc) từ `exposed_time`, không phụ thuộc múi giờ của máy chạy; đặc trưng giờ khi xếp hạng cũng dùng múi giờ này. Log tạo bởi bản cũ có thể lệch: chạy `python tools/fix_log_timezone.py --logs logs` một lần để sửa (có sao lưu).
+Cửa sổ xem hỗ trợ đủ các phản hồi: thích, lưu, theo dõi, không thích, bình luận (chỉ ghi nhận có bình luận, không lưu nội dung) và chia sẻ (mô phỏng).
+
 ## Cấu trúc
 ```
 app.py                 Flask: API và phục vụ video

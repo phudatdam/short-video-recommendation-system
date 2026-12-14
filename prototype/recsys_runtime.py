@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Phục vụ gợi ý: nạp dữ liệu và mô hình B1, tính đặc trưng trực tuyến, xếp hạng, ghi log, cập nhật hồ sơ."""
 import csv, json, math, os, pickle, sys, threading, time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 import recsys_features as rf
@@ -13,6 +13,11 @@ except Exception:
     HAVE_LGB = False
 
 CAT_LEVELS = {}
+
+# Dữ liệu gốc quy ngày và giờ theo UTC+8 (xem recsys_common.TZ_HOURS). Prototype dùng đúng múi giờ này cho giờ hiển thị,
+# cho giờ/ngày ghi vào log và cho đặc trưng giờ khi xếp hạng, không phụ thuộc múi giờ của máy chạy.
+from recsys_common import TZ_HOURS
+TZ = timezone(timedelta(hours=TZ_HOURS))
 
 
 def make_X(F, cols):
@@ -240,7 +245,7 @@ class Store:
 
     # ------------------------------------------------------------------ xếp hạng
     def feed(self, key, n=12, mode="model", explore_frac=0.15, now=None, exclude_seen=True):
-        now = now or datetime.now()
+        now = now or datetime.now(TZ)
         with self.lock:
             sess = self.sessions[key]; uid = sess["user_id"]
             pool = list(self.catalog.index)
@@ -351,10 +356,10 @@ class Store:
                 wt = float(np.clip(float(rec.get("watch_time", 0)), 0, 3600 if click else 10))
                 row = self.catalog.loc[pid]; dur = float(self.videos.loc[pid, "duration"])
                 wpc = float(self.rcm.apply_wt_transform(self.tf["click"], [dur], [wt])[0]) if click else np.nan
-                dt = datetime.fromtimestamp(et)
+                dt = datetime.fromtimestamp(et, TZ)
                 out = dict(user_id=uid, pid=pid, exposed_time=et, p_date=int(dt.strftime("%Y%m%d")), hour=dt.hour,
-                           click=click, watch_time=int(wt), cvm_like=bool(rec.get("like")), comment=False,
-                           follow=bool(rec.get("follow")), collect=bool(rec.get("collect")), forward=False,
+                           click=click, watch_time=int(wt), cvm_like=bool(rec.get("like")), comment=bool(rec.get("comment")),
+                           follow=bool(rec.get("follow")), collect=bool(rec.get("collect")), forward=bool(rec.get("forward")),
                            hate=bool(rec.get("hate")), author_id=int(self.videos.loc[pid, "author_id"]), duration=dur,
                            root_id=int(row.root_id), leaf_cat=int(self.videos.loc[pid, "leaf_cat"]), mode=mode,
                            explore=bool(rec.get("explore", False)), p_click=rec.get("p_click"), s_hat=rec.get("s_hat"),

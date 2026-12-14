@@ -47,6 +47,7 @@
   #modal .box { width:min(920px, 96vw); max-height:94vh; background:var(--card); border:1px solid var(--line); border-radius:14px; display:grid; grid-template-columns: minmax(0,1fr) 260px; overflow:hidden; }
   @media (max-width:760px) { #modal .box { grid-template-columns:1fr; overflow:auto; } }
   #modal video { width:100%; max-height:86vh; background:#000; } #modal .info { padding:16px; display:flex; flex-direction:column; gap:10px; font-size:13px; }
+  #commentBox { width:100%; resize:vertical; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; }
   .acts { display:flex; flex-wrap:wrap; gap:8px; } .acts button.on { background:var(--acc); border-color:var(--acc); }
   #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111827; border:1px solid var(--line); padding:10px 16px; border-radius:10px; font-size:13px; z-index:30; opacity:0; transition:opacity .2s; pointer-events:none; }
   #toast.show { opacity:1; }
@@ -125,7 +126,9 @@
       <div class="acts" id="acts">
         <button data-act="like">👍 Thích</button><button data-act="collect">🔖 Lưu</button>
         <button data-act="follow">➕ Theo dõi</button><button data-act="hate">👎 Không thích</button>
+        <button data-act="comment">💬 Bình luận</button><button data-act="forward">↗ Chia sẻ</button>
       </div>
+      <textarea id="commentBox" class="hidden" rows="3" maxlength="300" placeholder="Viết bình luận (nội dung không được lưu, chỉ ghi nhận có bình luận)"></textarea>
       <div class="kv"><span>Thời gian đã xem</span><b id="mWatched">0 giây</b></div>
       <button class="primary" id="btnClose">Đóng và ghi nhận</button>
       <div class="err" id="vidErr"></div>
@@ -254,15 +257,21 @@ function openModal(it, el) {
   const v = $('#player'); S.modal = {it, el, watched:0, acts:{}};
   $('#mTitle').textContent = it.title; $('#mCn').textContent = it.title_cn || ''; $('#mWhy').textContent = it.reason;
   document.querySelectorAll('#acts button').forEach(b => b.classList.remove('on')); $('#vidErr').textContent = '';
+  $('#commentBox').value = ''; $('#commentBox').classList.add('hidden');
   v.src = it.video_url; v.play().catch(()=>{}); $('#modal').classList.remove('hidden');
   S.modal.timer = setInterval(() => { if (!v.paused && !v.ended) { S.modal.watched += 0.25; $('#mWatched').textContent = Math.floor(S.modal.watched) + ' giây'; } }, 250);
   v.onerror = () => { if (S.modal) S.modal.failed = true; $('#vidErr').textContent = 'Không phát được video này.'; };
 }
 function modalRecord(m) {
   return {pid:m.it.pid, exposed_time:m.it.exposed_time, click:true, watch_time:Math.floor(m.watched),
-    like:!!m.acts.like, collect:!!m.acts.collect, follow:!!m.acts.follow, hate:!!m.acts.hate, explore:m.it.explore, p_click:m.it.p_click, s_hat:m.it.s_hat};
+    like:!!m.acts.like, collect:!!m.acts.collect, follow:!!m.acts.follow, hate:!!m.acts.hate,
+    comment:!!m.acts.comment && $('#commentBox').value.trim().length > 0, forward:!!m.acts.forward, explore:m.it.explore, p_click:m.it.p_click, s_hat:m.it.s_hat};
 }
-document.querySelectorAll('#acts button').forEach(b => b.onclick = () => { b.classList.toggle('on'); S.modal.acts[b.dataset.act] = b.classList.contains('on'); });
+document.querySelectorAll('#acts button').forEach(b => b.onclick = () => {
+  b.classList.toggle('on'); S.modal.acts[b.dataset.act] = b.classList.contains('on');
+  if (b.dataset.act === 'comment') { const box = $('#commentBox'); box.classList.toggle('hidden', !S.modal.acts.comment); if (S.modal.acts.comment) box.focus(); }
+  if (b.dataset.act === 'forward' && S.modal.acts.forward) toast('Đã chia sẻ (mô phỏng, chỉ ghi nhận vào nhật ký).');
+});
 $('#btnClose').onclick = async () => {
   const m = S.modal; if (!m) return; clearInterval(m.timer);
   const v = $('#player'); v.pause(); v.removeAttribute('src'); v.load(); $('#modal').classList.add('hidden'); S.modal = null;
