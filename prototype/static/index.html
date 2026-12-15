@@ -5,53 +5,526 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gợi ý video ngắn · Prototype</title>
 <style>
-  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --text:#e8eaf0; --mute:#9aa3b2; --acc:#ff5a5f; --acc2:#4c8dff; --ok:#3ecf8e; }
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --line: #e2e6ee;
+    --text: #181c25;
+    --mute: #646e82;
+    --acc: #e63946;
+    --acc-hover: #d12835;
+    --acc2: #2563eb;
+    --ok: #10b981;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-hover: 0 8px 20px rgba(15, 23, 42, 0.1);
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; gap:16px; align-items:center; padding:12px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; flex-wrap:wrap; }
-  header h1 { font-size:16px; margin:0; font-weight:650; }
-  .chip { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:12px; color:var(--mute); }
-  select, button, input { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 12px; }
-  button { cursor:pointer; } button:hover { border-color:var(--acc2); }
-  button.primary { background:var(--acc); border-color:var(--acc); color:white; font-weight:600; }
-  button.primary:disabled { opacity:.4; cursor:not-allowed; }
-  main { max-width:1280px; margin:0 auto; padding:20px; }
-  .hidden { display:none !important; }
-  .cols { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
-  @media (max-width:860px) { .cols { grid-template-columns: 1fr; } }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
-  .panel h2 { margin:0 0 6px; font-size:16px; } .panel p.sub { margin:0 0 14px; color:var(--mute); font-size:13px; }
-  .persona { display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; cursor:pointer; font-size:13px; }
-  .persona:hover { border-color:var(--acc2); } .persona small { color:var(--mute); display:block; margin-top:2px; }
-  .tier { font-size:11px; color:var(--acc2); text-transform:uppercase; letter-spacing:.04em; margin:12px 0 6px; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px; }
-  .pick { padding:5px 11px; border-radius:999px; border:1px solid var(--line); font-size:12px; cursor:pointer; user-select:none; }
-  .pick.on { background:var(--acc2); border-color:var(--acc2); color:white; }
-  .layout { display:grid; grid-template-columns: 1fr 300px; gap:20px; }
-  @media (max-width:1000px) { .layout { grid-template-columns: 1fr; } }
-  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
-  .vcard { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; transition:transform .12s; }
-  .vcard:hover { transform:translateY(-2px); border-color:var(--acc2); } .vcard.done { opacity:.45; }
-  .cover { position:relative; aspect-ratio: 9/12; background:#0a0c10; }
-  .cover video { width:100%; height:100%; object-fit:cover; display:block; }
-  .badge { position:absolute; font-size:11px; padding:2px 7px; border-radius:6px; background:rgba(0,0,0,.65); }
-  .b-dur { right:8px; bottom:8px; } .b-exp { left:8px; top:8px; background:var(--ok); color:#06130c; font-weight:700; } .b-cat { left:8px; bottom:8px; }
-  .meta { padding:10px 12px 12px; font-size:13px; display:flex; flex-direction:column; gap:6px; }
-  .title { font-weight:600; line-height:1.3; } .cn { color:var(--mute); font-size:11px; }
-  .why { color:var(--acc2); font-size:12px; } .tags { display:flex; gap:4px; flex-wrap:wrap; } .tags span { font-size:10px; color:var(--mute); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
-  .bars { display:grid; grid-template-columns: auto 1fr; gap:3px 8px; align-items:center; font-size:10px; color:var(--mute); }
-  .bar { height:5px; background:var(--line); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--acc); } .bar.b2 i { background:var(--ok); }
-  .side .row { display:grid; grid-template-columns: 1fr 70px; gap:6px; margin:8px 0; font-size:12px; align-items:center; }
-  .kv { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); margin:5px 0; } .kv b { color:var(--text); }
-  #modal { position:fixed; inset:0; background:rgba(0,0,0,.82); display:flex; align-items:center; justify-content:center; z-index:20; }
-  #modal .box { width:min(920px, 96vw); max-height:94vh; background:var(--card); border:1px solid var(--line); border-radius:14px; display:grid; grid-template-columns: minmax(0,1fr) 260px; overflow:hidden; }
-  @media (max-width:760px) { #modal .box { grid-template-columns:1fr; overflow:auto; } }
-  #modal video { width:100%; max-height:86vh; background:#000; } #modal .info { padding:16px; display:flex; flex-direction:column; gap:10px; font-size:13px; }
-  #commentBox { width:100%; resize:vertical; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; }
-  .acts { display:flex; flex-wrap:wrap; gap:8px; } .acts button.on { background:var(--acc); border-color:var(--acc); }
-  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111827; border:1px solid var(--line); padding:10px 16px; border-radius:10px; font-size:13px; z-index:30; opacity:0; transition:opacity .2s; pointer-events:none; }
-  #toast.show { opacity:1; }
-  .err { color:#ff8a8a; font-size:13px; margin-top:8px; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 700; color: var(--text); }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--mute);
+    font-weight: 500;
+  }
+  select, button, input {
+    font: inherit;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 12px;
+    transition: all 0.15s ease;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--acc2); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  button { cursor: pointer; font-weight: 500; }
+  button:hover:not(:disabled) { border-color: var(--acc2); background: #f8fafc; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.primary {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  button.primary:hover:not(:disabled) { background: var(--acc-hover); border-color: var(--acc-hover); }
+  button.sm { padding: 4px 9px; font-size: 11px; border-radius: 6px; }
+  button.sm.active { background: var(--acc2); border-color: var(--acc2); color: #ffffff; }
+
+  main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 40px; }
+  .hidden { display: none !important; }
+
+  /* Màn hình chọn vai */
+  .pick-hero {
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pick-hero h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+  .pick-hero p { margin: 0; font-size: 13px; color: var(--mute); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .panel h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .panel p.sub { margin: 0 0 14px; color: var(--mute); font-size: 13px; }
+  .badge-soft {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: var(--acc2);
+    border: 1px solid #dbeafe;
+    white-space: nowrap;
+  }
+  .badge-soft.green {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+  .persona {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    background: #fafbfc;
+    transition: all 0.15s ease;
+  }
+  .persona:hover {
+    border-color: var(--acc2);
+    background: #eff6ff;
+    transform: translateX(2px);
+  }
+  .persona.busy { opacity: .6; pointer-events: none; }
+  .persona-uid {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--acc2);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tier {
+    font-size: 11px;
+    color: var(--mute);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin: 14px 0 7px;
+  }
+  .tier:first-child { margin-top: 2px; }
+  .uid-box {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .chips-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .link-clear {
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    font-size: 12px;
+    color: var(--acc2);
+  }
+  .link-clear:hover { background: transparent; text-decoration: underline; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 16px; }
+  .pick {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+  .pick:hover { border-color: var(--acc2); background: #eff6ff; }
+  .pick.on { background: var(--acc2); border-color: var(--acc2); color: #ffffff; font-weight: 500; }
+  .cold-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 520px) { .cold-meta { grid-template-columns: 1fr; } }
+  .cold-meta label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--mute); font-weight: 600; }
+  .btn-start-new { width: 100%; padding: 11px 16px; font-size: 14px; border-radius: 10px; }
+
+  /* Điều hướng Tab */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mute);
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--text); background: transparent; border-color: transparent; }
+  .tab-btn.active { color: var(--acc2); border-bottom-color: var(--acc2); }
+
+  /* Lưới video 5 cột cố định trên desktop */
+  .feed-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  @media (max-width: 1150px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 900px)  { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px)  { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .vcard {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .vcard:hover {
+    transform: translateY(-3px);
+    border-color: var(--acc2);
+    box-shadow: var(--shadow-hover);
+  }
+  .vcard.done { opacity: .52; }
+
+  /* Khung video nền đen, video tỉ lệ thấp (ngang/vuông) tự động căn giữa và pad đen trên dưới */
+  .cover {
+    position: relative;
+    aspect-ratio: 9 / 14;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cover video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000000;
+    display: block;
+  }
+  .badge {
+    position: absolute;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    backdrop-filter: blur(4px);
+    z-index: 2;
+  }
+  .b-dur { right: 8px; bottom: 8px; }
+  .b-exp { left: 8px; top: 8px; background: var(--ok); color: #052e16; font-weight: 700; }
+  .b-cat { left: 8px; bottom: 8px; max-width: calc(100% - 76px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .meta {
+    padding: 11px 12px 13px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .title {
+    font-weight: 600;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cn {
+    color: var(--mute);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .why { color: var(--acc2); font-size: 12px; font-weight: 500; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tags span {
+    font-size: 10px;
+    color: var(--mute);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+  .bars {
+    margin-top: auto;
+    padding-top: 6px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 8px;
+    align-items: center;
+    font-size: 10px;
+    color: var(--mute);
+  }
+  .bar { height: 5px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--acc); }
+  .bar.b2 i { background: var(--ok); }
+
+  /* Nút làm mới cuối lưới, rộng toàn bộ lưới */
+  .refresh-wrap { margin-top: 20px; }
+  #btnRefresh {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 15px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Tab Hồ sơ & Dữ liệu */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { .profile-grid { grid-template-columns: 1fr; } }
+  .profile-grid .row {
+    display: grid;
+    grid-template-columns: 1fr 80px;
+    gap: 10px;
+    margin: 10px 0;
+    font-size: 13px;
+    align-items: center;
+  }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--mute);
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .kv:last-of-type { border-bottom: none; }
+  .kv b { color: var(--text); font-weight: 600; }
+
+  /* Mẫu bản ghi log gần nhất */
+  .log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .log-head h3 { margin: 0; font-size: 13px; font-weight: 700; }
+  .log-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .log-item {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .log-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .pill-click {
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .pill-skip {
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+  }
+  .log-sub { color: var(--mute); font-size: 11px; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+  pre.log-json {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-x: auto;
+    max-height: 260px;
+  }
+
+  /* Modal xem video */
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  #modal .box {
+    width: min(940px, 96vw);
+    max-height: 94vh;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  }
+  @media (max-width: 760px) { #modal .box { grid-template-columns: 1fr; overflow: auto; } }
+  #modal video { width: 100%; height: 100%; max-height: 86vh; background: #000000; object-fit: contain; display: block; }
+  #modal .info {
+    position: relative;
+    padding: 18px;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    border-left: 1px solid var(--line);
+  }
+  .modal-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .btn-x {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--mute);
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .btn-x:hover {
+    color: var(--text);
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+  }
+  #commentBox {
+    width: 100%;
+    resize: vertical;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .acts button { font-size: 12px; padding: 6px 10px; }
+  .acts button.on { background: var(--acc); border-color: var(--acc); color: #ffffff; }
+
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    z-index: 30;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; }
+  .err { color: #dc2626; font-size: 13px; margin-top: 6px; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -60,77 +533,139 @@
   <span class="chip" id="userChip">Chưa chọn người dùng</span>
   <span class="chip hidden" id="statChip"></span>
   <span style="flex:1"></span>
-  <label class="chip" id="modeBox" style="display:none">Chế độ gợi ý
-    <select id="mode"><option value="model">Mô hình hai pha</option><option value="popular">Phổ biến</option><option value="random">Ngẫu nhiên</option></select>
+  <label class="chip" id="modeBox" style="display:none; padding: 2px 4px 2px 12px;">Chế độ gợi ý
+    <select id="mode" style="border:none; background:transparent; padding:4px 8px; font-weight:600;">
+      <option value="model">Mô hình hai pha</option>
+      <option value="popular">Phổ biến</option>
+      <option value="random">Ngẫu nhiên</option>
+    </select>
   </label>
   <button id="btnSwitch" class="hidden">Đổi người dùng</button>
 </header>
+
 <main>
   <section id="pickScreen">
+    <div class="pick-hero">
+      <div>
+        <h2>Chọn vai người dùng để trải nghiệm gợi ý</h2>
+        <p>Thử ngay với tài khoản có lịch sử xem thật hoặc khởi tạo người dùng mới (cold-start).</p>
+      </div>
+      <span class="chip" id="pickStatus">Đang tải nhân vật…</span>
+    </div>
+
     <div class="cols">
       <div class="panel">
-        <h2>Người dùng đã có lịch sử</h2>
-        <p class="sub">Chọn một nhân vật mẫu lấy từ dữ liệu thật (đã có lịch sử xem), hoặc nhập mã người dùng.</p>
+        <div class="panel-head">
+          <h2>Người dùng đã có lịch sử</h2>
+          <span class="badge-soft">Có lịch sử</span>
+        </div>
+        <p class="sub">Chọn một nhân vật mẫu lấy từ dữ liệu thật, hoặc nhập mã người dùng trực tiếp.</p>
         <div id="personas"></div>
-        <div style="display:flex; gap:8px; margin-top:12px">
-          <input id="uidInput" type="number" placeholder="user_id (1–10000)" style="flex:1">
+        <div class="uid-box">
+          <input id="uidInput" type="number" min="1" max="10000" placeholder="Nhập user_id (1–10000)" style="flex:1">
           <button id="btnUid">Vào</button>
         </div>
         <div class="err" id="pickErr"></div>
       </div>
+
       <div class="panel">
-        <h2>Người dùng mới hoàn toàn</h2>
-        <p class="sub">Không cần nhập gì: bấm “Bắt đầu ngay” để vào với hồ sơ trống. Nếu muốn, chọn vài nhóm nội dung (và giới tính, nhóm tuổi) để hệ thống làm quen nhanh hơn.</p>
-        <div><b style="font-size:13px">Nhóm nội dung bạn thích (tuỳ chọn)</b></div>
-        <div class="chips" id="rootChips"></div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px">
-          <select id="gender"><option value="">Giới tính (tuỳ chọn)</option><option value="M">Nam</option><option value="F">Nữ</option></select>
-          <select id="ageBucket"><option value="">Nhóm tuổi (tuỳ chọn)</option></select>
+        <div class="panel-head">
+          <h2>Người dùng mới hoàn toàn</h2>
+          <span class="badge-soft green">Cold-start</span>
         </div>
-        <button class="primary" id="btnNew">Bắt đầu ngay</button>
+        <p class="sub">Không cần nhập gì: bấm “Bắt đầu ngay” để vào với hồ sơ trống. Hoặc chọn vài nhóm nội dung và thông tin nhân khẩu học để làm quen nhanh hơn.</p>
+        <div class="chips-bar">
+          <b style="font-size:13px">Nhóm nội dung bạn thích (tuỳ chọn)</b>
+          <button type="button" class="link-clear hidden" id="btnClearPicks">Bỏ chọn tất cả</button>
+        </div>
+        <div class="chips" id="rootChips"></div>
+        <div class="cold-meta">
+          <label>Giới tính (tuỳ chọn)
+            <select id="gender">
+              <option value="">Không chọn</option>
+              <option value="M">Nam</option>
+              <option value="F">Nữ</option>
+            </select>
+          </label>
+          <label>Nhóm tuổi (tuỳ chọn)
+            <select id="ageBucket">
+              <option value="">Không chọn</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary btn-start-new" id="btnNew">Bắt đầu ngay</button>
         <div class="err" id="newErr"></div>
       </div>
     </div>
   </section>
 
   <section id="feedScreen" class="hidden">
-    <div class="layout">
-      <div>
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px">
-          <b>Gợi ý cho bạn</b><span class="chip" id="loadingChip"></span><span style="flex:1"></span>
-          <button class="primary" id="btnRefresh">Làm mới gợi ý</button>
-        </div>
-        <div class="grid" id="grid"></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabFeed">Gợi ý cho bạn</button>
+      <button class="tab-btn" data-tab="tabProfile">Hồ sơ &amp; Dữ liệu thu thập</button>
+    </div>
+
+    <!-- Tab mặc định: chỉ có lưới video (5 cột) và nút Làm mới ở cuối -->
+    <div id="tabFeed">
+      <div class="feed-header">
+        <b style="font-size:15px">Danh sách video đề xuất</b>
+        <span class="chip" id="loadingChip"></span>
       </div>
-      <aside class="side">
+      <div class="grid" id="grid"></div>
+      <div class="refresh-wrap">
+        <button class="primary" id="btnRefresh">↻ Làm mới gợi ý</button>
+      </div>
+    </div>
+
+    <!-- Tab riêng: Hồ sơ của bạn & Dữ liệu đã thu thập -->
+    <div id="tabProfile" class="hidden">
+      <div class="profile-grid">
         <div class="panel">
           <h2>Hồ sơ của bạn</h2>
           <p class="sub">Cập nhật ngay sau mỗi lần bạn mở và xem video.</p>
           <div id="profile"></div>
         </div>
-        <div class="panel" style="margin-top:14px">
+        <div class="panel">
           <h2>Dữ liệu đã thu thập</h2>
           <div id="stats"></div>
           <p class="sub" style="margin-top:10px">Mỗi lượt xem được ghi theo đúng định dạng của dữ liệu gốc và dùng để cập nhật thống kê ngay lập tức.</p>
+
+          <div class="log-head">
+            <h3>Bản ghi log gần nhất (phiên này)</h3>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="sm active" id="btnLogCards">Thẻ</button>
+              <button type="button" class="sm" id="btnLogJson">JSON</button>
+            </div>
+          </div>
+          <div id="recentLogsView"></div>
         </div>
-      </aside>
+      </div>
     </div>
   </section>
 </main>
 
 <div id="modal" class="hidden">
   <div class="box">
-    <div><video id="player" controls playsinline></video></div>
+    <div style="background:#000; display:flex; align-items:center; justify-content:center;">
+      <video id="player" controls playsinline></video>
+    </div>
     <div class="info">
-      <div id="mTitle" style="font-weight:650"></div><div id="mCn" class="cn"></div><div id="mWhy" class="why"></div>
+      <div class="modal-top">
+        <div id="mTitle" style="font-weight:700; font-size:15px"></div>
+        <button type="button" class="btn-x" id="btnClose" title="Đóng và ghi nhận (Esc)" aria-label="Đóng và ghi nhận">&times;</button>
+      </div>
+      <div id="mCn" class="cn"></div>
+      <div id="mWhy" class="why"></div>
       <div class="acts" id="acts">
-        <button data-act="like">👍 Thích</button><button data-act="collect">🔖 Lưu</button>
-        <button data-act="follow">➕ Theo dõi</button><button data-act="hate">👎 Không thích</button>
-        <button data-act="comment">💬 Bình luận</button><button data-act="forward">↗ Chia sẻ</button>
+        <button data-act="like">👍 Thích</button>
+        <button data-act="collect">🔖 Lưu</button>
+        <button data-act="follow">➕ Theo dõi</button>
+        <button data-act="hate">👎 Không thích</button>
+        <button data-act="comment">💬 Bình luận</button>
+        <button data-act="forward">↗ Chia sẻ</button>
       </div>
       <textarea id="commentBox" class="hidden" rows="3" maxlength="300" placeholder="Viết bình luận (nội dung không được lưu, chỉ ghi nhận có bình luận)"></textarea>
       <div class="kv"><span>Thời gian đã xem</span><b id="mWatched">0 giây</b></div>
-      <button class="primary" id="btnClose">Đóng và ghi nhận</button>
       <div class="err" id="vidErr"></div>
     </div>
   </div>
@@ -139,7 +674,7 @@
 
 <script>
 const $ = s => document.querySelector(s);
-const S = { key:null, meta:null, items:[], dwell:{}, logged:new Set(), session:Math.random().toString(36).slice(2), modal:null, picks:new Set(), mode:'model' };
+const S = { key:null, meta:null, items:[], dwell:{}, logged:new Set(), recentLogs:[], logView:'cards', session:Math.random().toString(36).slice(2), modal:null, picks:new Set(), mode:'model', entering:false };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
@@ -147,39 +682,93 @@ async function api(path, body) {
 }
 function toast(msg) { const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), 3200); }
 
+// ---------- chuyển tab ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.dataset.tab;
+    $('#tabFeed').classList.toggle('hidden', target !== 'tabFeed');
+    $('#tabProfile').classList.toggle('hidden', target !== 'tabProfile');
+  };
+});
+
 // ---------- màn hình chọn vai ----------
+function syncNewBtn() {
+  if (S.entering) return;
+  $('#btnNew').textContent = S.picks.size ? `Bắt đầu với ${S.picks.size} nhóm đã chọn` : 'Bắt đầu ngay';
+  $('#btnClearPicks').classList.toggle('hidden', S.picks.size === 0);
+}
+function setEntering(busy, label) {
+  S.entering = busy;
+  document.querySelectorAll('.persona').forEach(el => el.classList.toggle('busy', busy));
+  $('#btnUid').disabled = busy;
+  $('#uidInput').disabled = busy;
+  $('#btnNew').disabled = busy;
+  if (busy && label) $('#pickStatus').textContent = label;
+  else if (!busy && S.meta) $('#pickStatus').textContent = `${S.meta.personas.length} nhân vật mẫu`;
+  if (!busy) syncNewBtn();
+}
 async function init() {
-  S.meta = await api('/api/meta');
-  const byTier = {};
-  S.meta.personas.forEach(p => (byTier[p.tier] ||= []).push(p));
-  $('#personas').innerHTML = Object.entries(byTier).map(([t, ps]) =>
-    `<div class="tier">${esc(t)}</div>` + ps.map(p => `<div class="persona" data-uid="${p.user_id}"><span>${esc(p.desc)}</span><small>#${p.user_id}</small></div>`).join('')).join('');
-  document.querySelectorAll('.persona').forEach(el => el.onclick = () => startExisting(el.dataset.uid));
-  $('#rootChips').innerHTML = S.meta.roots.map(r => `<span class="pick" data-id="${r.root_id}">${esc(r.name)}</span>`).join('');
-  document.querySelectorAll('.pick').forEach(el => el.onclick = () => {
-    const id = +el.dataset.id; S.picks.has(id) ? S.picks.delete(id) : S.picks.add(id);
-    el.classList.toggle('on'); $('#btnNew').textContent = S.picks.size ? `Bắt đầu với ${S.picks.size} nhóm đã chọn` : 'Bắt đầu ngay';
-  });
-  $('#ageBucket').innerHTML += S.meta.age_buckets.map(b => `<option>${esc(b)}</option>`).join('');
-  $('#btnUid').onclick = () => startExisting($('#uidInput').value);
-  $('#btnNew').onclick = startNew;
+  try {
+    S.meta = await api('/api/meta');
+    $('#pickStatus').textContent = `${S.meta.personas.length} nhân vật mẫu`;
+    const byTier = {};
+    S.meta.personas.forEach(p => (byTier[p.tier] ||= []).push(p));
+    $('#personas').innerHTML = Object.entries(byTier).map(([t, ps]) =>
+      `<div class="tier">${esc(t)}</div>` + ps.map(p => `<div class="persona" data-uid="${p.user_id}"><span>${esc(p.desc)}</span><span class="persona-uid">#${p.user_id}</span></div>`).join('')).join('');
+    document.querySelectorAll('.persona').forEach(el => el.onclick = () => startExisting(el.dataset.uid));
+    $('#rootChips').innerHTML = S.meta.roots.map(r => `<span class="pick" data-id="${r.root_id}">${esc(r.name)}</span>`).join('');
+    document.querySelectorAll('.pick').forEach(el => el.onclick = () => {
+      const id = +el.dataset.id; S.picks.has(id) ? S.picks.delete(id) : S.picks.add(id);
+      el.classList.toggle('on'); syncNewBtn();
+    });
+    $('#btnClearPicks').onclick = () => {
+      S.picks.clear();
+      document.querySelectorAll('.pick.on').forEach(el => el.classList.remove('on'));
+      syncNewBtn();
+    };
+    $('#ageBucket').innerHTML += S.meta.age_buckets.map(b => `<option>${esc(b)}</option>`).join('');
+    $('#btnUid').onclick = () => startExisting($('#uidInput').value);
+    $('#uidInput').onkeydown = e => { if (e.key === 'Enter') startExisting($('#uidInput').value); };
+    $('#btnNew').onclick = startNew;
+  } catch (e) {
+    $('#pickStatus').textContent = 'Lỗi tải dữ liệu';
+    $('#pickErr').textContent = e.message;
+  }
 }
 async function startExisting(uid) {
   $('#pickErr').textContent = '';
-  try { const r = await api('/api/session', {user_id:+uid}); enter(r, `Người dùng #${uid} (đã có lịch sử)`); }
-  catch (e) { $('#pickErr').textContent = e.message; }
+  const num = +uid;
+  if (!uid || !Number.isFinite(num) || num <= 0) {
+    $('#pickErr').textContent = 'Vui lòng chọn nhân vật hoặc nhập mã user_id hợp lệ.';
+    return;
+  }
+  setEntering(true, `Đang mở hồ sơ #${num}…`);
+  try {
+    const r = await api('/api/session', {user_id:num});
+    enter(r, `Người dùng #${num} (đã có lịch sử)`);
+  } catch (e) {
+    setEntering(false);
+    $('#pickErr').textContent = e.message;
+  }
 }
 async function startNew() {
   $('#newErr').textContent = '';
+  setEntering(true, 'Đang tạo người dùng mới…');
   try {
     const r = await api('/api/session', {new:true, picks:[...S.picks], gender:$('#gender').value || null, age_bucket:$('#ageBucket').value || null});
     enter(r, `Người dùng mới #${r.profile.user_id}`);
-  } catch (e) { $('#newErr').textContent = e.message; }
+  } catch (e) {
+    setEntering(false);
+    $('#newErr').textContent = e.message;
+  }
 }
 function enter(r, label) {
+  S.entering = false;
   S.key = r.key; $('#userChip').textContent = label;
   $('#pickScreen').classList.add('hidden'); $('#feedScreen').classList.remove('hidden');
-  $('#btnSwitch').classList.remove('hidden'); $('#modeBox').style.display = ''; renderProfile(r.profile); loadFeed();
+  $('#btnSwitch').classList.remove('hidden'); $('#modeBox').style.display = ''; renderProfile(r.profile); renderRecentLogs(); loadFeed();
 }
 $('#btnSwitch').onclick = async () => { await flush(); location.reload(); };
 
@@ -187,13 +776,21 @@ $('#btnSwitch').onclick = async () => { await flush(); location.reload(); };
 async function loadFeed() {
   await flush();
   $('#loadingChip').textContent = 'Đang xếp hạng…';
+  $('#btnRefresh').disabled = true;
   try {
-    const r = await api(`/api/feed?user=${S.key}&n=12&mode=${S.mode}`);
+    const r = await api(`/api/feed?user=${S.key}&n=15&mode=${S.mode}`);
     S.items = r.items; S.dwell = {}; renderFeed(); renderProfile(r.profile);
     $('#loadingChip').textContent = `Chế độ: ${$('#mode').selectedOptions[0].text}`;
-  } catch (e) { $('#loadingChip').textContent = e.message; }
+  } catch (e) {
+    $('#loadingChip').textContent = e.message;
+  } finally {
+    $('#btnRefresh').disabled = false;
+  }
 }
-$('#btnRefresh').onclick = loadFeed;
+$('#btnRefresh').onclick = () => {
+  loadFeed();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 $('#mode').onchange = e => { S.mode = e.target.value; loadFeed(); };
 
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -210,8 +807,8 @@ function renderFeed() {
     el.innerHTML = `
       <div class="cover"><video src="${it.video_url}#t=0.5" preload="metadata" muted playsinline loop></video>
         ${it.explore ? '<span class="badge b-exp">Khám phá</span>' : ''}
-        <span class="badge b-cat">${esc(it.category)}</span><span class="badge b-dur">${Math.round(it.duration)} giây</span></div>
-      <div class="meta"><div class="title">${esc(it.title)}</div>${it.title_cn && it.title_cn !== it.title ? `<div class="cn">${esc(it.title_cn)}</div>` : ''}
+        <span class="badge b-cat">${esc(it.category)}</span><span class="badge b-dur">${Math.round(it.duration)}s</span></div>
+      <div class="meta"><div class="title" title="${esc(it.title)}">${esc(it.title)}</div>${it.title_cn && it.title_cn !== it.title ? `<div class="cn">${esc(it.title_cn)}</div>` : ''}
         <div class="tags">${(it.tags || []).slice(0,3).map(t => `<span>${esc(t)}</span>`).join('')}</div>
         <div class="why">${esc(it.reason)}</div>
         ${showBars ? `<div class="bars"><span>Khả năng mở</span><div class="bar"><i style="width:${Math.round(it.p_click*100)}%"></i></div>
@@ -226,6 +823,12 @@ function renderFeed() {
 }
 
 // ---------- ghi log ----------
+function pushRecentLogs(recs) {
+  const now = new Date().toLocaleTimeString('vi-VN', { hour12:false });
+  const enriched = recs.map(r => ({ ...r, _time: now }));
+  S.recentLogs = [...enriched.reverse(), ...S.recentLogs].slice(0, 8);
+  renderRecentLogs();
+}
 function dwellOf(pid) {
   const d = S.dwell[pid]; if (!d) return 0;
   if (d.start !== null) { d.acc += (performance.now() - d.start) / 1000; d.start = performance.now(); }
@@ -240,12 +843,10 @@ async function flush() {
   if (!S.key || !S.items.length) return;
   const recs = pendingRecords(); if (!recs.length) return;
   recs.forEach(r => S.logged.add(r.pid));
-  try { const r = await api('/api/log', {user:S.key, mode:S.mode, session:S.session, records:recs}); renderProfile(r.profile); renderStats(r.stats); } catch (e) {}
+  try { const r = await api('/api/log', {user:S.key, mode:S.mode, session:S.session, records:recs}); pushRecentLogs(recs); renderProfile(r.profile); renderStats(r.stats); } catch (e) {}
 }
 window.addEventListener('pagehide', () => {
   if (!S.key || !S.items.length) return;
-  // Đang mở video mà đóng tab: ghi là lượt MỞ với thời gian đã xem (không để rơi vào nhóm "không mở").
-  // Video lỗi thì bỏ hẳn lượt đó (lỗi hệ thống, không phải hành vi người dùng).
   const open = [];
   if (S.modal) { S.logged.add(S.modal.it.pid); if (!S.modal.failed) open.push(modalRecord(S.modal)); }
   const recs = open.concat(pendingRecords()); if (!recs.length) return;
@@ -256,6 +857,7 @@ window.addEventListener('pagehide', () => {
 function openModal(it, el) {
   const v = $('#player'); S.modal = {it, el, watched:0, acts:{}};
   $('#mTitle').textContent = it.title; $('#mCn').textContent = it.title_cn || ''; $('#mWhy').textContent = it.reason;
+  $('#mWatched').textContent = '0 giây';
   document.querySelectorAll('#acts button').forEach(b => b.classList.remove('on')); $('#vidErr').textContent = '';
   $('#commentBox').value = ''; $('#commentBox').classList.add('hidden');
   v.src = it.video_url; v.play().catch(()=>{}); $('#modal').classList.remove('hidden');
@@ -272,7 +874,7 @@ document.querySelectorAll('#acts button').forEach(b => b.onclick = () => {
   if (b.dataset.act === 'comment') { const box = $('#commentBox'); box.classList.toggle('hidden', !S.modal.acts.comment); if (S.modal.acts.comment) box.focus(); }
   if (b.dataset.act === 'forward' && S.modal.acts.forward) toast('Đã chia sẻ (mô phỏng, chỉ ghi nhận vào nhật ký).');
 });
-$('#btnClose').onclick = async () => {
+async function closeModal() {
   const m = S.modal; if (!m) return; clearInterval(m.timer);
   const v = $('#player'); v.pause(); v.removeAttribute('src'); v.load(); $('#modal').classList.add('hidden'); S.modal = null;
   S.logged.add(m.it.pid);
@@ -281,24 +883,68 @@ $('#btnClose').onclick = async () => {
   m.el.classList.add('done');
   try {
     const r = await api('/api/log', {user:S.key, mode:S.mode, session:S.session, records:[rec]});
-    renderProfile(r.profile); renderStats(r.stats); toast(`Đã ghi: mở video, xem ${rec.watch_time} giây. Hồ sơ đã được cập nhật.`);
+    pushRecentLogs([rec]); renderProfile(r.profile); renderStats(r.stats); toast(`Đã ghi: mở video, xem ${rec.watch_time} giây. Hồ sơ đã được cập nhật.`);
   } catch (e) { toast('Lỗi ghi log: ' + e.message); }
-};
+}
+$('#btnClose').onclick = closeModal;
+$('#modal').onclick = e => { if (e.target === $('#modal')) closeModal(); };
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) closeModal(); });
 
-// ---------- hồ sơ, thống kê ----------
+// ---------- hồ sơ, thống kê, mẫu log ----------
 function renderProfile(p) {
   if (!p) return;
-  const rows = (p.top || []).map(t => `<div class="row"><div>${esc(t.name)}<div class="bar"><i style="width:${Math.round(t.share*100)}%"></i></div></div><span style="color:var(--mute)">${t.clicks} lượt mở</span></div>`).join('');
+  const rows = (p.top || []).map(t => `<div class="row"><div>${esc(t.name)}<div class="bar"><i style="width:${Math.round(t.share*100)}%"></i></div></div><span style="color:var(--mute); text-align:right;">${t.clicks} lượt mở</span></div>`).join('');
   $('#profile').innerHTML = `<div class="kv"><span>Lượt xem trong dữ liệu gốc</span><b>${p.n_history}</b></div>
     <div class="kv"><span>Lượt mới trên prototype</span><b>${p.n_new}</b></div>
-    <div style="margin-top:10px; font-size:12px; color:var(--mute)">Nhóm nội dung bạn mở nhiều nhất</div>${rows || '<div class="sub">Chưa có dữ liệu</div>'}`;
+    <div style="margin:14px 0 6px; font-size:12px; font-weight:600; color:var(--mute)">Nhóm nội dung bạn mở nhiều nhất</div>${rows || '<div class="sub">Chưa có dữ liệu</div>'}`;
 }
 function renderStats(s) {
   if (!s) return;
   $('#stats').innerHTML = `<div class="kv"><span>Sự kiện đã ghi</span><b>${s.n_events}</b></div><div class="kv"><span>Lượt mở</span><b>${s.n_clicks}</b></div>
     <div class="kv"><span>Người dùng mới</span><b>${s.n_new_users}</b></div><div class="kv"><span>Video trong danh mục</span><b>${s.n_catalog}</b></div>`;
 }
-init(); fetch('/api/stats').then(r => r.json()).then(renderStats);
+function renderRecentLogs() {
+  const box = $('#recentLogsView');
+  if (!box) return;
+  if (!S.recentLogs.length) {
+    box.innerHTML = `<div class="sub" style="margin-top:8px">Chưa có bản ghi nào được gửi trong phiên này. Hãy xem hoặc làm mới gợi ý để thấy bản ghi mẫu.</div>`;
+    return;
+  }
+  if (S.logView === 'json') {
+    const clean = S.recentLogs.slice(0, 3).map(({ _time, ...rest }) => rest);
+    box.innerHTML = `<pre class="log-json">${esc(JSON.stringify(clean.length === 1 ? clean[0] : clean, null, 2))}</pre>`;
+    return;
+  }
+  box.innerHTML = `<div class="log-list">` + S.recentLogs.slice(0, 5).map(r => {
+    const acts = ['like','collect','follow','hate','comment','forward'].filter(k => r[k]);
+    return `<div class="log-item">
+      <div class="log-item-top">
+        <span>pid: ${esc(r.pid)} · xem ${esc(r.watch_time)}s</span>
+        <span class="${r.click ? 'pill-click' : 'pill-skip'}">${r.click ? 'Mở video' : 'Lướt qua'}</span>
+      </div>
+      <div class="log-sub">
+        <span>${esc(r._time)}</span>
+        ${r.p_click != null ? `<span>p_click: ${Number(r.p_click).toFixed(2)}</span>` : ''}
+        ${r.s_hat != null ? `<span>s_hat: ${Number(r.s_hat).toFixed(2)}</span>` : ''}
+        ${r.explore ? '<span>explore: true</span>' : ''}
+        ${acts.length ? `<span>tương tác: ${acts.join(', ')}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+$('#btnLogCards').onclick = () => {
+  S.logView = 'cards';
+  $('#btnLogCards').classList.add('active');
+  $('#btnLogJson').classList.remove('active');
+  renderRecentLogs();
+};
+$('#btnLogJson').onclick = () => {
+  S.logView = 'json';
+  $('#btnLogJson').classList.add('active');
+  $('#btnLogCards').classList.remove('active');
+  renderRecentLogs();
+};
+init(); fetch('/api/stats').then(r => r.json()).then(renderStats); renderRecentLogs();
 </script>
 </body>
 </html>
